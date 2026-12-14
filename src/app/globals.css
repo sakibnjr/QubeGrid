@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --studio-bg: #f4f4f5;
+  --studio-surface: #ffffff;
+  --studio-surface-subtle: #fafafa;
+  --studio-border: #e4e4e7;
+  --studio-border-strong: #d4d4d8;
+  --studio-text: #18181b;
+  --studio-text-muted: #71717a;
+  --studio-accent: #18181b;
+  --studio-accent-fg: #ffffff;
+  --studio-danger: #dc2626;
+  --studio-danger-bg: #fef2f2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-studio-bg: var(--studio-bg);
+  --color-studio-surface: var(--studio-surface);
+  --color-studio-surface-subtle: var(--studio-surface-subtle);
+  --color-studio-border: var(--studio-border);
+  --color-studio-border-strong: var(--studio-border-strong);
+  --color-studio-text: var(--studio-text);
+  --color-studio-text-muted: var(--studio-text-muted);
+  --color-studio-accent: var(--studio-accent);
+  --color-studio-accent-fg: var(--studio-accent-fg);
+  --color-studio-danger: var(--studio-danger);
+  --color-studio-danger-bg: var(--studio-danger-bg);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.storefront-scope {
+  font-family: var(--store-font, var(--font-inter), sans-serif);
+}
+
+.studio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background-color: #d4d4d8;
+  border-radius: 9999px;
 }
