@@ -22,6 +22,7 @@ export function StoreFeaturedProducts({
   if (!featured.enabled) return null;
 
   const isMobile = previewMode === 'mobile';
+  const isTablet = previewMode === 'tablet';
   const productMap = new Map(
     PREDEFINED_PRODUCTS.map((product) => [product.id, product])
   );
@@ -36,7 +37,7 @@ export function StoreFeaturedProducts({
       id="featured-products"
       className={cn(
         'bg-white',
-        isMobile ? 'px-4 py-10' : 'px-8 py-16'
+        isMobile ? 'px-4 py-10' : isTablet ? 'px-6 py-12' : 'px-8 py-16'
       )}
     >
       <div className="mx-auto max-w-6xl">
@@ -81,13 +82,17 @@ export function StoreFeaturedProducts({
               'grid gap-5',
               isMobile
                 ? 'grid-cols-1'
-                : visibleProducts.length === 1
-                  ? 'grid-cols-1 max-w-sm'
-                  : visibleProducts.length === 2
-                    ? 'grid-cols-2'
-                    : visibleProducts.length === 3
-                      ? 'grid-cols-3'
-                      : 'grid-cols-2 xl:grid-cols-4'
+                : isTablet
+                  ? visibleProducts.length === 1
+                    ? 'grid-cols-1 max-w-sm'
+                    : 'grid-cols-2'
+                  : visibleProducts.length === 1
+                    ? 'grid-cols-1 max-w-sm'
+                    : visibleProducts.length === 2
+                      ? 'grid-cols-2'
+                      : visibleProducts.length === 3
+                        ? 'grid-cols-3'
+                        : 'grid-cols-2 xl:grid-cols-4'
             )}
           >
             {visibleProducts.map((product) => (

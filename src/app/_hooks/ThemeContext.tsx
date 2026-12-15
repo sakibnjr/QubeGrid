@@ -10,10 +10,14 @@ import type {
   ThemeConfig,
 } from '@/app/_types/theme';
 
+export type SidebarView = 'section' | 'layout';
+
 interface ThemeContextValue {
   theme: ThemeConfig;
   activeTab: TabKey;
   setActiveTab: (tab: TabKey) => void;
+  sidebarView: SidebarView;
+  setSidebarView: (view: SidebarView) => void;
   previewMode: PreviewMode;
   setPreviewMode: (mode: PreviewMode) => void;
   canUndo: boolean;
@@ -33,8 +37,14 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const history = useThemeHistory();
-  const [activeTab, setActiveTab] = useState<TabKey>('general');
+  const [activeTab, setActiveTabState] = useState<TabKey>('general');
+  const [sidebarView, setSidebarView] = useState<SidebarView>('section');
   const [previewMode, setPreviewMode] = useState<PreviewMode>('desktop');
+
+  const setActiveTab = (tab: TabKey) => {
+    setSidebarView('section');
+    setActiveTabState(tab);
+  };
 
   return (
     <ThemeContext.Provider
@@ -42,6 +52,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         ...history,
         activeTab,
         setActiveTab,
+        sidebarView,
+        setSidebarView,
         previewMode,
         setPreviewMode,
       }}

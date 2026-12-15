@@ -1,4 +1,4 @@
-# QubeGrid — Storefront Theme Customizer
+# QubeGrid | Storefront Theme Customizer
 
 Interactive theme customization studio for ecommerce storefronts built with Next.js App Router, React, TypeScript, and Tailwind CSS.
 
@@ -24,11 +24,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Scripts
 
-- `npm run dev` — Start the local development server
-- `npm run build` — Create a production build
-- `npm run start` — Serve the production build
-- `npm run lint` — Run ESLint checks
-- `npx tsc --noEmit` — Run strict TypeScript type-checking
+- `npm run dev` | Start the local development server
+- `npm run build` | Create a production build
+- `npm run start` | Serve the production build
+- `npm run lint` | Run ESLint checks
+- `npx tsc --noEmit` | Run strict TypeScript type-checking
 
 ## Architecture & State Management
 

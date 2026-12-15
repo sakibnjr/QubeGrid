@@ -116,7 +116,7 @@ export const PREDEFINED_PRODUCTS: Product[] = [
   },
   {
     id: 'prod-minimal-watch',
-    name: 'Field Watch 38mm — Slate',
+    name: 'Field Watch 38mm | Slate',
     category: 'Accessories',
     price: 210,
     imageUrl:

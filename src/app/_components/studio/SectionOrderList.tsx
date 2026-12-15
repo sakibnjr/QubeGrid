@@ -1,15 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import type { DragEvent } from 'react';
-import { ArrowDown, ArrowUp, EyeOff, GripVertical } from 'lucide-react';
-import { SECTION_LABELS } from '@/app/_constants/defaults';
+import type { ComponentType, DragEvent } from 'react';
+import { Image, PanelBottom, PanelTop, ShoppingBag } from 'lucide-react';
+import { SectionOrderItem } from '@/app/_components/studio/SectionOrderItem';
 import { useTheme } from '@/app/_hooks/ThemeContext';
-import { cn } from '@/app/_lib/cn';
 import type { SectionKey } from '@/app/_types/theme';
 
-export function SectionOrderList() {
-  const { theme, activeTab, setActiveTab, reorderSections } = useTheme();
+interface SectionOrderListProps {
+  onSelectSection: (key: SectionKey) => void;
+}
+
+const SECTION_ICONS: Record<SectionKey, ComponentType<{ className?: string }>> =
+  {
+    header: PanelTop,
+    hero: Image,
+    featuredProducts: ShoppingBag,
+    footer: PanelBottom,
+  };
+
+export function SectionOrderList({ onSelectSection }: SectionOrderListProps) {
+  const { theme, reorderSections, updateField } = useTheme();
   const [draggedKey, setDraggedKey] = useState<SectionKey | null>(null);
   const [dropTargetKey, setDropTargetKey] = useState<SectionKey | null>(null);
 
@@ -17,6 +28,33 @@ export function SectionOrderList() {
     if (key === 'hero') return !theme.hero.enabled;
     if (key === 'featuredProducts') return !theme.featuredProducts.enabled;
     return false;
+  };
+
+  const getSectionSummary = (key: SectionKey): string => {
+    switch (key) {
+      case 'header':
+        return `${theme.header.navItems.length} nav links`;
+      case 'hero':
+        return theme.hero.enabled ? 'Visible banner' : 'Hidden';
+      case 'featuredProducts':
+        return theme.featuredProducts.enabled
+          ? `Up to ${theme.featuredProducts.productCount} products`
+          : 'Hidden';
+      case 'footer':
+        return `${theme.footer.socialLinks.length} social links`;
+    }
+  };
+
+  const toggleVisibility = (key: SectionKey) => {
+    if (key === 'hero') {
+      updateField('hero', 'enabled', !theme.hero.enabled);
+    } else if (key === 'featuredProducts') {
+      updateField(
+        'featuredProducts',
+        'enabled',
+        !theme.featuredProducts.enabled
+      );
+    }
   };
 
   const moveSection = (fromIndex: number, toIndex: number) => {
@@ -33,23 +71,6 @@ export function SectionOrderList() {
     reorderSections(next);
   };
 
-  const handleDragStart = (
-    event: DragEvent<HTMLLIElement>,
-    key: SectionKey
-  ) => {
-    setDraggedKey(key);
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', key);
-  };
-
-  const handleDragOver = (event: DragEvent<HTMLLIElement>, key: SectionKey) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
-    if (draggedKey && draggedKey !== key) {
-      setDropTargetKey(key);
-    }
-  };
-
   const handleDrop = (
     event: DragEvent<HTMLLIElement>,
     targetKey: SectionKey
@@ -57,103 +78,59 @@ export function SectionOrderList() {
     event.preventDefault();
     const sourceKey =
       draggedKey ?? (event.dataTransfer.getData('text/plain') as SectionKey);
-    if (!sourceKey || sourceKey === targetKey) {
-      setDraggedKey(null);
-      setDropTargetKey(null);
-      return;
-    }
-
-    const fromIndex = theme.sectionOrder.indexOf(sourceKey);
-    const toIndex = theme.sectionOrder.indexOf(targetKey);
-    if (fromIndex !== -1 && toIndex !== -1) {
-      moveSection(fromIndex, toIndex);
+    if (sourceKey && sourceKey !== targetKey) {
+      const fromIndex = theme.sectionOrder.indexOf(sourceKey);
+      const toIndex = theme.sectionOrder.indexOf(targetKey);
+      if (fromIndex !== -1 && toIndex !== -1) {
+        moveSection(fromIndex, toIndex);
+      }
     }
     setDraggedKey(null);
     setDropTargetKey(null);
   };
 
   return (
-    <div className="border-t border-studio-border bg-studio-surface-subtle px-4 py-3">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-studio-text-muted">
-          Section order
-        </h3>
-        <span className="text-[11px] text-studio-text-muted">Drag to sort</span>
+    <div className="space-y-3">
+      <div className="rounded-lg border border-studio-border bg-studio-surface-subtle px-3 py-2 text-[11px] text-studio-text-muted">
+        Drag sections to change their order on the storefront, or click a
+        section to edit its content.
       </div>
 
-      <ul className="space-y-1">
-        {theme.sectionOrder.map((key, index) => {
-          const disabled = isSectionDisabled(key);
-          const isActive = activeTab === key;
-          const isDropTarget = dropTargetKey === key && draggedKey !== key;
-
-          return (
-            <li
-              key={key}
-              draggable
-              onDragStart={(event) => handleDragStart(event, key)}
-              onDragOver={(event) => handleDragOver(event, key)}
-              onDragLeave={() => setDropTargetKey(null)}
-              onDrop={(event) => handleDrop(event, key)}
-              onDragEnd={() => {
-                setDraggedKey(null);
-                setDropTargetKey(null);
-              }}
-              className={cn(
-                'flex items-center gap-1.5 rounded-md border bg-studio-surface px-2 py-1.5 text-xs transition-all',
-                isActive
-                  ? 'border-zinc-900 text-studio-text'
-                  : 'border-studio-border text-studio-text hover:border-studio-border-strong',
-                draggedKey === key && 'opacity-45',
-                isDropTarget && 'ring-2 ring-zinc-900/25 border-zinc-900'
-              )}
-            >
-              <span
-                className="cursor-grab text-zinc-400 active:cursor-grabbing"
-                title="Drag to reorder"
-              >
-                <GripVertical className="h-3.5 w-3.5" />
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab(key)}
-                className="flex flex-1 items-center gap-1.5 text-left font-medium cursor-pointer"
-              >
-                <span className={cn(disabled && 'text-studio-text-muted line-through')}>
-                  {SECTION_LABELS[key]}
-                </span>
-                {disabled && (
-                  <EyeOff
-                    className="h-3 w-3 text-studio-text-muted"
-                    aria-label="Hidden"
-                  />
-                )}
-              </button>
-
-              <div className="flex items-center gap-0.5">
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => moveSection(index, index - 1)}
-                  aria-label={`Move ${SECTION_LABELS[key]} up`}
-                  className="rounded p-0.5 text-studio-text-muted hover:bg-zinc-100 hover:text-studio-text disabled:opacity-25 cursor-pointer"
-                >
-                  <ArrowUp className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  disabled={index === theme.sectionOrder.length - 1}
-                  onClick={() => moveSection(index, index + 1)}
-                  aria-label={`Move ${SECTION_LABELS[key]} down`}
-                  className="rounded p-0.5 text-studio-text-muted hover:bg-zinc-100 hover:text-studio-text disabled:opacity-25 cursor-pointer"
-                >
-                  <ArrowDown className="h-3 w-3" />
-                </button>
-              </div>
-            </li>
-          );
-        })}
+      <ul className="space-y-2">
+        {theme.sectionOrder.map((key, index) => (
+          <SectionOrderItem
+            key={key}
+            sectionKey={key}
+            Icon={SECTION_ICONS[key]}
+            summary={getSectionSummary(key)}
+            disabled={isSectionDisabled(key)}
+            toggleable={key === 'hero' || key === 'featuredProducts'}
+            isFirst={index === 0}
+            isLast={index === theme.sectionOrder.length - 1}
+            isDragging={draggedKey === key}
+            isDropTarget={dropTargetKey === key && draggedKey !== key}
+            onSelect={() => onSelectSection(key)}
+            onToggleVisibility={() => toggleVisibility(key)}
+            onMoveUp={() => moveSection(index, index - 1)}
+            onMoveDown={() => moveSection(index, index + 1)}
+            onDragStart={(event) => {
+              setDraggedKey(key);
+              event.dataTransfer.effectAllowed = 'move';
+              event.dataTransfer.setData('text/plain', key);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              if (draggedKey && draggedKey !== key) setDropTargetKey(key);
+            }}
+            onDragLeave={() => setDropTargetKey(null)}
+            onDrop={(event) => handleDrop(event, key)}
+            onDragEnd={() => {
+              setDraggedKey(null);
+              setDropTargetKey(null);
+            }}
+          />
+        ))}
       </ul>
     </div>
   );

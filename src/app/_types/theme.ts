@@ -5,7 +5,7 @@ export type FontId =
   | 'playfair'
   | 'space-grotesk';
 
-export type PreviewMode = 'desktop' | 'mobile';
+export type PreviewMode = 'desktop' | 'tablet' | 'mobile';
 
 export type TabKey =
   | 'general'

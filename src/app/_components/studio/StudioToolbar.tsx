@@ -8,11 +8,23 @@ import {
   RotateCcw,
   Save,
   Smartphone,
+  Tablet,
   Undo2,
 } from 'lucide-react';
 import { useTheme } from '@/app/_hooks/ThemeContext';
 import { cn } from '@/app/_lib/cn';
+import type { PreviewMode } from '@/app/_types/theme';
 import { Button } from '@/app/_ui/Button';
+
+const VIEWPORT_OPTIONS: Array<{
+  mode: PreviewMode;
+  label: string;
+  Icon: typeof Monitor;
+}> = [
+  { mode: 'desktop', label: 'Desktop', Icon: Monitor },
+  { mode: 'tablet', label: 'Tablet', Icon: Tablet },
+  { mode: 'mobile', label: 'Mobile', Icon: Smartphone },
+];
 
 interface StudioToolbarProps {
   onRequestDiscard: () => void;
@@ -76,34 +88,23 @@ export function StudioToolbar({
         aria-label="Preview viewport"
         className="hidden sm:flex items-center rounded-lg border border-studio-border bg-studio-surface-subtle p-0.5"
       >
-        <button
-          type="button"
-          onClick={() => setPreviewMode('desktop')}
-          aria-pressed={previewMode === 'desktop'}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer',
-            previewMode === 'desktop'
-              ? 'bg-studio-surface text-studio-text shadow-2xs'
-              : 'text-studio-text-muted hover:text-studio-text'
-          )}
-        >
-          <Monitor className="h-3.5 w-3.5" />
-          <span>Desktop</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setPreviewMode('mobile')}
-          aria-pressed={previewMode === 'mobile'}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer',
-            previewMode === 'mobile'
-              ? 'bg-studio-surface text-studio-text shadow-2xs'
-              : 'text-studio-text-muted hover:text-studio-text'
-          )}
-        >
-          <Smartphone className="h-3.5 w-3.5" />
-          <span>Mobile</span>
-        </button>
+        {VIEWPORT_OPTIONS.map(({ mode, label, Icon }) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setPreviewMode(mode)}
+            aria-pressed={previewMode === mode}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer',
+              previewMode === mode
+                ? 'bg-studio-surface text-studio-text shadow-2xs'
+                : 'text-studio-text-muted hover:text-studio-text'
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
 
       <div className="flex items-center gap-1.5">

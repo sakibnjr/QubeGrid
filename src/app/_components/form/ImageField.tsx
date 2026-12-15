@@ -71,7 +71,7 @@ export function ImageField({
           }}
           placeholder={
             isLocalDataUrl
-              ? 'Local image loaded — paste URL to replace'
+              ? 'Local image loaded | paste URL to replace'
               : placeholder ?? 'https://...'
           }
         />

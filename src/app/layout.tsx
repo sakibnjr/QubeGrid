@@ -40,7 +40,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'QubeGrid — Storefront Theme Customizer',
+  title: 'QubeGrid | Storefront Theme Customizer',
   description:
     'Customize ecommerce storefront sections, colors, typography, and layout with instant live preview.',
 };
